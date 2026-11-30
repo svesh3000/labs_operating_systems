@@ -35,6 +35,10 @@ int main(int argc, char ** argv)
   pthread_join(tid_produce, NULL);
   pthread_join(tid_consume, NULL);
 
+  sem_close(shared->mutex);
+  sem_close(shared->nempty);
+  sem_close(shared->nstored);
+
   sem_unlink("/mutex");
   sem_unlink("/nempty");
   sem_unlink("/nstored");
