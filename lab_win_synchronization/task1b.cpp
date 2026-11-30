@@ -20,44 +20,38 @@ HANDLE mutexBuf;
 
 DWORD WINAPI Producer(LPVOID lpParameter)
 {
-  int item_counter = 0;
-
-  while (TRUE)
+  int nitems = *(int *)lpParameter;
+  for (int i = 0; i < nitems; i++)
   {
     WaitForSingleObject(semEmpty, INFINITE);
     WaitForSingleObject(mutexBuf, INFINITE);
 
-    buf[in].id = item_counter;
-    buf[in].value = item_counter * 1.5;
-    sprintf_s(buf[in].name, "Item_%d", item_counter);
+    in = i % N;
+    buf[in].id = i;
+    buf[in].value = i;
+    sprintf_s(buf[in].name, "Item_%d", i);
 
-    printf("[Producer] Создал элемент %d в ячейке %d\n", item_counter, in);
-
-    in = (in + 1) % N;
-    item_counter++;
+    printf("[Producer] PUT elem %d  to %d\n", i, in);
 
     ReleaseMutex(mutexBuf);
     ReleaseSemaphore(semFull, 1, NULL);
-    Sleep(500);
   }
   return 0;
 }
 
 DWORD WINAPI Consumer(LPVOID lpParameter)
 {
-  while (TRUE)
+  int nitems = *(int *)lpParameter;
+  for (int i = 0; i < nitems; i++)
   {
     WaitForSingleObject(semFull, INFINITE);
     WaitForSingleObject(mutexBuf, INFINITE);
 
-    printf("[Consumer] Прочитал: id=%d, value=%.1f, name=%s (из ячейки %d)\n", buf[out].id, buf[out].value,
-        buf[out].name, out);
-
-    out = (out + 1) % N;
+    out = i % N;
+    printf("[Consumer] READ: id=%d, value=%.1f, name=%s (from %d)\n", buf[out].id, buf[out].value, buf[out].name, out);
 
     ReleaseMutex(mutexBuf);
     ReleaseSemaphore(semEmpty, 1, NULL);
-    Sleep(1000);
   }
   return 0;
 }
@@ -68,12 +62,14 @@ int main()
   semFull = CreateSemaphore(NULL, 0, N, NULL);
   mutexBuf = CreateMutex(NULL, FALSE, NULL);
 
-  printf("Запуск Производителя и Потребителя...\n");
   HANDLE hThreads[2];
-  hThreads[0] = CreateThread(NULL, 0, Producer, NULL, 0, NULL);
-  hThreads[1] = CreateThread(NULL, 0, Consumer, NULL, 0, NULL);
+  int nitems;
+  printf("Input nitems: ");
+  scanf("%d", &nitems);
+  hThreads[0] = CreateThread(NULL, 0, Producer, &nitems, 0, NULL);
+  hThreads[1] = CreateThread(NULL, 0, Consumer, &nitems, 0, NULL);
 
-  WaitForMultipleObjects(2, hThreads, TRUE, 15000);
+  WaitForMultipleObjects(2, hThreads, TRUE, INFINITE);
 
   CloseHandle(semEmpty);
   CloseHandle(semFull);
@@ -81,6 +77,6 @@ int main()
   CloseHandle(hThreads[0]);
   CloseHandle(hThreads[1]);
 
-  printf("Программа завершена.\n");
+  printf("EXIT.\n");
   return 0;
 }
