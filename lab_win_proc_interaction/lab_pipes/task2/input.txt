@@ -1,0 +1,14 @@
+Hello! This is a test file for the Windows pipes laboratory.
+The source process reads this text and sends it through the first anonymous pipe.
+The filter process converts all lowercase letters to uppercase.
+The sink process receives the filtered data through the second pipe and writes it into the output file.
+
+Anonymous pipes allow different processes to exchange data.
+Each process performs its own task independently.
+This example demonstrates inter-process communication, data filtering, and synchronization.
+
+abcdefghijklmnopqrstuvwxyz
+ABCDEFGHIJKLMNOPQRSTUVWXYZ
+0123456789
+
+End of test file.
