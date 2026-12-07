@@ -19,7 +19,7 @@ void sigusr1_handler(int sig)
 void * thread1(void * arg)
 {
   sleep(1);
-  /*
+
   printf("First thread sends SIGUSR1 to second thread\n");
   fflush(stdout);
 
@@ -32,7 +32,7 @@ void * thread1(void * arg)
   else
   {
     printf("Signal sent successfully\n");
-  }*/
+  }
 
   return NULL;
 }
@@ -55,11 +55,11 @@ int main(void)
   pthread_t t1;
   int result;
 
-  /*if (signal(SIGUSR1, sigusr1_handler) == SIG_ERR)
+  if (signal(SIGUSR1, sigusr1_handler) == SIG_ERR)
   {
-  perror("signal");
-  return 1;
-  } */
+    perror("signal");
+    return 1;
+  }
 
   result = pthread_create(&t2, NULL, thread2, NULL);
   if (result != 0)

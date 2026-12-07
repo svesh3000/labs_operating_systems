@@ -6,20 +6,18 @@
 #include <sys/types.h>
 #include <unistd.h>
 
-#define SEND_SIGINT_FROM_HANDLER 0
+#define SEND_SIGINT_FROM_HANDLER 1
 
 void sig_handler(int sig)
 {
   printf("Signal %d is coming\n", sig);
   fflush(stdout);
-  sleep(60);
+  sleep(5);
 
-#if SEND_SIGINT_FROM_HANDLER
   if (kill(getpid(), SIGINT) == -1)
   {
     perror("kill");
   }
-#endif
 }
 
 void (*mysig(int sig, void (*handler)(int)))(int)
